@@ -27,8 +27,7 @@ function AboutmeHeader() {
 
       <div className={`${container}`}>
         <div className='mb-8'>
-          <motion.h1 className='font-bold text-2xl md:text-3xl'>프론트엔드 개발자</motion.h1>
-          <motion.h1 className='font-bold text-2xl md:text-3xl'>훈모구입니다.</motion.h1>
+          <h1 className='font-bold text-2xl md:text-3xl'>프론트엔드 개발자 훈모구입니다.</h1>
         </div>
 
         {isPending && <p role='status'>자기소개 항목을 불러오는 중입니다.</p>}
@@ -87,7 +86,7 @@ function AnimateSection({ children, title }: { children: React.ReactNode; title?
           <motion.div
             className='absolute bg-primary w-full h-[1px] top-8 z-0'
             initial={{ opacity: 0, width: 0 }}
-            whileInView={{ opacity: 1, width: 1000 }}
+            whileInView={{ opacity: 1, width: "100%" }}
             transition={{ duration: 0.3, delay: 0.2, ease: 'easeInOut' }}
           ></motion.div>
         </div>
@@ -96,7 +95,7 @@ function AnimateSection({ children, title }: { children: React.ReactNode; title?
         <motion.div
           className='z-10 relative'
           ref={childrenRef}
-          initial={{ opacity: 0 }}
+          initial={false}
           whileInView={{ opacity: 1 }}
           transition={{ duration: 0.2, delay: 0.3 }}
         >

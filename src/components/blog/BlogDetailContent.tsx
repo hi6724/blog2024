@@ -2,7 +2,7 @@
 import { NotionRenderer } from 'react-notion-x';
 import { Collection } from 'react-notion-x/build/third-party/collection';
 
-import { useRef } from 'react';
+import { useMemo } from 'react';
 import CommentSection from '@/components/comments/CommentSection';
 import { motion } from 'framer-motion';
 import { useMobile } from '@/hooks/useMobile';
@@ -17,15 +17,16 @@ const NAME_MAP: { [key: string]: string } = {
   overview: '개요',
   views: '조회수',
 };
-const DELETE_KEYS = ['type', 'comments', 'createdAt'];
+const DELETE_KEYS = ['type', 'comments', 'createdAt', 'id', 'ID', '관리 ID', '고유 ID'];
 
 function BlogDetailContent({ data, darkMode, id }: { data: any; darkMode?: boolean; id: string }) {
   const isMobile = useMobile();
   const { data: nextPrevData } = useNextPrevBlogOverview(id);
   // 페이지 프로퍼티 이름 변경
+  data=useMemo(()=>structuredClone(data),[data]);
   const collectionKey = Object.keys(data?.collection ?? {})?.[0];
   const schema = data?.collection?.[collectionKey]?.value?.schema;
-  const title = useRef('');
+  let title = '';
 
   Object.keys(schema ?? {}).forEach((key) => {
     const name = schema[key].name;
@@ -39,13 +40,13 @@ function BlogDetailContent({ data, darkMode, id }: { data: any; darkMode?: boole
   Object.keys(data?.block ?? {}).forEach((key) => {
     const type = data.block[key]?.value?.type;
     if (type !== 'page') return;
-    title.current = data.block[key].value.properties?.title?.[0]?.[0] ?? '';
+    title = data.block[key].value.properties?.title?.[0]?.[0] ?? '';
   });
 
   return (
     <div className='relative'>
       <NotionRenderer
-        showTableOfContents={!isMobile}
+        showTableOfContents
         recordMap={data}
         components={{
           Collection,
@@ -55,12 +56,12 @@ function BlogDetailContent({ data, darkMode, id }: { data: any; darkMode?: boole
         darkMode={darkMode}
         fullPage
         pageAside={
-          <a className='notion-table-of-contents-item !text-xl' onClick={() => window.scrollTo(0, 0)}>
-            {title.current}
-          </a>
+          <button type='button' className='notion-table-of-contents-item !text-xl' onClick={() => window.scrollTo(0, 0)}>
+            {title}
+          </button>
         }
         footer={
-          <motion.div className='w-full border-t-2 border-success py-4 px-2 flex flex-col gap-4' initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}>
+          <motion.div className='w-full border-t-2 border-success py-4 px-2 flex flex-col gap-4' initial={false} whileInView={{ opacity: 1 }}>
             <CommentSection pageId={id} />
             <div className='flex justify-between gap-2'>
               {nextPrevData?.prev ? (

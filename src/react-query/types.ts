@@ -10,8 +10,9 @@ export interface ISupabaseComment {
 export interface IListQueryParams {
   cursor?: string;
   page_size?: number;
-  sort?: 'ascending' | 'descending';
+  sort?: 'ascending' | 'descending' | 'popular';
   filter?: any;
+  search?: string;
 }
 
 export interface IListResponse<T> {
@@ -20,6 +21,7 @@ export interface IListResponse<T> {
   results: T[];
 }
 export interface IGuestBook {
+  editable?: boolean;
   content: string;
   createdAt: string;
   icon: string;

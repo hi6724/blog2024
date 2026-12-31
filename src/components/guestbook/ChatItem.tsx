@@ -28,7 +28,7 @@ export default function ChatItem({ data, onChanged }: { data: IGuestBook; onChan
       <h2 className='font-semibold mb-2'>{data.title}</h2>
       <p className={`whitespace-pre-wrap ${!expanded && data.content.length > 120 ? 'line-clamp-4' : ''}`}>{data.content}</p>
       {data.content.length > 120 && <button className='text-primary text-sm mt-1' onClick={() => setExpanded(!expanded)}>{expanded ? '접기' : '더보기'}</button>}
-      {onChanged && !mode && <div className='flex gap-2 mt-3'>
+      {onChanged && data.editable && !mode && <div className='flex gap-2 mt-3'>
         <button className='btn btn-ghost btn-xs' onClick={() => { setMode('edit'); setError(''); }}>수정</button>
         <button className='btn btn-ghost btn-xs' onClick={() => { setMode('delete'); setError(''); }}>삭제</button>
       </div>}

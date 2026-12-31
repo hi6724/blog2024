@@ -1,15 +1,11 @@
-import { getYearMonthDifference } from "@/lib/date";
-import { NextResponse } from "next/server";
-
-export const revalidate = 3600;
-
-export async function GET() {
-  const startDate = new Date(2023, 7, 1);
-  const endDate = new Date();
-  const startKbDate = new Date(2024, 11, 1);
-  const diff = getYearMonthDifference(startDate, endDate);
-  const kbDiff = getYearMonthDifference(startKbDate, endDate);
-  const tmaxDiff = getYearMonthDifference(new Date(2023, 7, 1), new Date(2024, 10, 18));
-
-  return NextResponse.json({ total: diff, kb: kbDiff, tmax: tmaxDiff });
+import { completedMonths, fallbackEmployment, formatMonths } from '@/lib/career';
+import { readAboutMe } from '@/lib/about-me';
+import { NextResponse } from 'next/server';
+export const revalidate=300;
+export async function GET(){
+  const rows=await readAboutMe().catch(()=>null);
+  const jobs=rows?.filter((row:any)=>row.date?.start && row.tags?.some((tag:any)=>tag.name==='job')).map((row:any)=>({title:row.title,start:row.date.start,end:row.date.end}))??fallbackEmployment;
+  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const months=jobs.map((job:any)=>completedMonths(job.start,job.end??today));
+  return NextResponse.json({total:formatMonths(months.reduce((a:number,b:number)=>a+b,0)),kb:formatMonths(months[0]??0),tmax:formatMonths(months[1]??0)});
 }

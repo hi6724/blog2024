@@ -15,15 +15,10 @@ function ProjectContent({ project, reverse }: { project: IProjectOverView; rever
         className={`flex w-full bg-base-200/60 shadow-lg shadow-base-content/10 py-6 flex-col-reverse mb-4 sm:flex-row sm:relative sm:mb-16 sm:px-4 hover:bg-base-300 hover:shadow-base-content/60 ${
           reverse && 'sm:flex-row-reverse'
         }`}
-        style={{
-          transform: isInView ? 'none' : 'translateY(200px)',
-          opacity: isInView ? 1 : 0,
-          transition: 'all cubic-bezier(0.17, 0.55, 0.55, 1) 0.7s',
-        }}
       >
         <div className='sm:hidden mx-1 mt-2 rounded-md p-2'>
           <p className='line-clamp-4 font-medium'>{project.overview}</p>
-          <div className={classNames('mt-2 flex [&_img]:w-8 [&_img]:h-8 pt-2 border-t-2 border-base-300/90')}>
+          <div className={classNames('mt-2 flex flex-wrap [&_img]:w-8 [&_img]:h-8 pt-2 border-t-2 border-base-300/90')}>
             <SkillSet skills={project.skills} />
           </div>
         </div>
@@ -31,7 +26,7 @@ function ProjectContent({ project, reverse }: { project: IProjectOverView; rever
           width={1000}
           height={400}
           className={`sm:w-3/5 shadow-xl w-full sm:rounded-xl aspect-video object-cover sm:mb-[10%]`}
-          src={project.thumbImageUri}
+          src={project.thumbImageUri || '/thumbnail.png'}
           alt=''
         />
         <div className='w-full relative'>
@@ -46,7 +41,7 @@ function ProjectContent({ project, reverse }: { project: IProjectOverView; rever
                 {project.startData} ~ {project.endDate}
               </span>
             </h3>
-            <h1 className='text-2xl mb-2 sm:mb-0 sm:text-3xl'>{project.title}</h1>
+            <h2 className='text-2xl mb-2 sm:mb-0 sm:text-3xl'>{project.title}</h2>
           </div>
           <div
             className={classNames('absolute hidden sm:block sm:w-[110%]', {
@@ -65,7 +60,7 @@ function ProjectContent({ project, reverse }: { project: IProjectOverView; rever
             >
               <p className='line-clamp-4 whitespace-break-spaces sm:leading-6'>{project.overview}</p>
             </div>
-            <div className={classNames('mt-2 flex [&_img]:w-8 [&_img]:h-8 gap-2', { 'justify-end': !reverse })}>
+            <div className={classNames('mt-2 flex flex-wrap [&_img]:w-8 [&_img]:h-8 gap-2', { 'justify-end': !reverse })}>
               <SkillSet skills={project.skills} />
             </div>
           </div>
@@ -83,7 +78,7 @@ function SkillSet({ skills }: { skills: string[] }) {
   if (!skills) return null;
   return skills.map((skill) => {
     const index = skillIconsNames.indexOf(skill);
-    if (index === -1) return null;
+    if (index === -1) return <span key={skill} className='badge badge-outline'>{skill}</span>;
     return (
       <div
         key={skill}

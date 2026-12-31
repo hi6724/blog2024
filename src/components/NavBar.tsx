@@ -8,7 +8,7 @@ import { usePathname, useRouter } from 'next/navigation';
 
 export default function NavBar() {
   return (
-    <div className='navbar bg-base-100 sticky top-0 z-50'>
+    <nav aria-label='주 메뉴' className='navbar bg-base-100 sticky top-0 z-50'>
       <div className='flex-none'></div>
       <div className='flex-1'>
         <Link href={'/'} className='btn btn-ghost text-3xl font-letter p-0'>
@@ -29,7 +29,7 @@ export default function NavBar() {
         ))}
         <ToggleTheme desktop />
       </div>
-    </div>
+    </nav>
   );
 }
 
@@ -66,7 +66,7 @@ function MobileNav() {
   }, [pathname]);
   return (
     <div className='relative sm:hidden'>
-      <div className='w-5 h-5 relative' onClick={() => setOpen(!open)}>
+      <button type='button' className='w-8 h-8 relative' aria-label='메뉴' aria-expanded={open} aria-controls='mobile-nav' onClick={() => setOpen(!open)} onKeyDown={e=>{if(e.key==='Escape')setOpen(false)}}>
         <motion.div
           initial={{ opacity: 1, zIndex: 1 }}
           animate={{ opacity: open ? 0 : 1, zIndex: open ? 0 : 1, rotateX: open ? 90 : 0 }}
@@ -79,8 +79,8 @@ function MobileNav() {
         >
           <CloseSvg className='absolute' />
         </motion.div>
-      </div>
-      <motion.div
+      </button>
+      {open && <motion.div id='mobile-nav'
         className={`flex absolute top-7 right-0 flex-col overflow-hidden w-52 shadow-md shadow-base-content/10 rounded-xl`}
         initial={{ height: 0 }}
         animate={{ height: open ? '12.5rem' : 0 }}
@@ -95,7 +95,7 @@ function MobileNav() {
             <Link href={el.href}>{el.text}</Link>
           </div>
         ))}
-      </motion.div>
+      </motion.div>}
     </div>
   );
 }
@@ -109,7 +109,7 @@ function ToggleTheme({ desktop }: { desktop?: boolean }) {
     setTheme(nextTheme);
   }
   return (
-    <label
+    <button type='button' aria-label='테마 변경'
       onClick={toggleTheme}
       className={`${
         desktop ? 'hidden sm:flex sm:w-6 sm:h-6 sm:relative' : 'sm:hidden relative w-5 h-5'
@@ -130,7 +130,7 @@ function ToggleTheme({ desktop }: { desktop?: boolean }) {
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: currentTheme === 'darken' ? 1 : 0 }}>
         <MoonSvg fill />
       </motion.div>
-    </label>
+    </button>
   );
 }
 

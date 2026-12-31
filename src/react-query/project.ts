@@ -4,17 +4,19 @@ import { IListQueryParams, IListResponse, IProjectOverView } from './types';
 import { formatSearchParams } from '@/lib/params';
 
 export const getProjectList = async (params: IListQueryParams) => {
-  const data = await (await fetch(`/api/project?${formatSearchParams(params)}`)).json();
-  return data;
+  const response=await fetch(`/api/project?${formatSearchParams(params)}`);
+  if(!response.ok) throw new Error('목록을 불러오지 못했습니다.');
+  return response.json();
 };
 
-export const useProjectOverviewList = (params: IListQueryParams) =>
+export const useProjectOverviewList = (params: IListQueryParams, initialData?: IListResponse<IProjectOverView>) =>
   useInfiniteQuery<IListResponse<IProjectOverView>>({
     staleTime: CONTENT_STALE_MS,
     queryKey: ['project-ovreview-list', ...Object.values(params)],
     // @ts-ignore
     queryFn: ({ pageParam }) => getProjectList({ ...params, ...(!!pageParam && { cursor: pageParam }) }),
     initialPageParam: null,
+    initialData: initialData ? {pages:[initialData],pageParams:[null]} : undefined,
     getNextPageParam: (lastPage, pages) => lastPage.next_cursor,
   });
 

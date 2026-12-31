@@ -11,22 +11,22 @@ import Link from 'next/link';
 function BlogItem({ data, i = 1 }: { data: IBlogOverview; i?: number }) {
   const createdAt = dayjs(data.createdAt);
   const today = dayjs();
-  const src = thumbnailList[i % thumbnailList.length];
+  const src = thumbnailList[0];
   const { resolvedTheme } = useTheme();
 
   return (
     <Link href={`/blog/${data.id}`}>
       <motion.div
-        initial={{ opacity: 0, scale: 0.8 }}
+        initial={false}
         whileInView={{ opacity: 1, scale: 1 }}
         className='card card-compact sm:card-normal w-full shadow-lg dark:shadow-base-content/20 cursor-pointer'
         whileHover={{
           scale: 1.05,
         }}
       >
-        <figure className='h-32 hidden relative'>
+        <figure className='h-32 relative bg-base-200'>
           {data.thumbImageUri ? (
-            <Image src={data.thumbImageUri} alt='thumbImageUri' width={400} height={400} className='w-full' />
+            <Image src={data.thumbImageUri} alt='' width={400} height={400} className='w-full h-full object-cover' />
           ) : (
             <div
               className='hero h-full w-full bg-cover bg-center'
@@ -37,7 +37,7 @@ function BlogItem({ data, i = 1 }: { data: IBlogOverview; i?: number }) {
               <div className='hero-overlay bg-opacity-60'></div>
               <div className='hero-content text-neutral-content text-center'>
                 <div className='max-w-md'>
-                  <h1 className='text-2xl font-letter font-bold border px-8 py-4'>NO IMG</h1>
+                  <span className='text-lg font-letter font-bold border px-4 py-2'>HUNMOGU</span>
                 </div>
               </div>
             </div>
@@ -53,11 +53,11 @@ function BlogItem({ data, i = 1 }: { data: IBlogOverview; i?: number }) {
           </div>
           <p className='mt-2 text-xs font-semibold opacity-40 flex-grow-0'>
             <span>{createdAt.format(createdAt.get('year') !== today.get('year') ? 'YYYY년 M월 D일' : 'M월 D일')}</span>
-            {data.comments && <span className='ml-2'>{data.comments}개의 댓글</span>}
+            {!!data.comments && <span className='ml-2'>{data.comments}개의 댓글</span>}
           </p>
           <div className='divider mb-1 mt-0'></div>
           {/* tags */}
-          <div className='flex gap-1'>
+          <div className='flex flex-wrap gap-1'>
             {data.tags.map((tag) => (
               <div
                 className='badge'
