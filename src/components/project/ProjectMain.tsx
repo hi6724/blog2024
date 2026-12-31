@@ -1,43 +1,14 @@
 'use client';
 import ProjectList from '@/components/project/ProjectList';
 import { useProjectOverviewList } from '@/react-query/project';
-import { IProjectOverView } from '@/react-query/types';
-import { useInView, motion } from 'framer-motion';
-import { useRef } from 'react';
-import InfiniteScroll from 'react-infinite-scroll-component';
-
-function ProjectMain() {
-  const scrollRef = useRef(null);
-  const showRef = useRef(null);
-  const isInviewShow = useInView(showRef, { amount: 'some' });
-  const { data, fetchNextPage, hasNextPage } = useProjectOverviewList({ page_size: 6, sort: 'descending' });
-
-  const projects = data?.pages.reduce((prev: IProjectOverView[], crr) => [...prev, ...crr.results], []);
-  return (
-    <>
-      <motion.h1
-        initial={{ opacity: 0 }}
-        animate={{ opacity: isInviewShow ? 1 : 0 }}
-        className='text-title sticky top-16 mx-2'
-      >
-        프로젝트
-      </motion.h1>
-      <div ref={scrollRef} />
-      <div className='h-16 sm:h-32' />
-      <div ref={showRef} />
-      {projects && (
-        <InfiniteScroll
-          dataLength={projects.length}
-          next={fetchNextPage}
-          hasMore={hasNextPage}
-          loader={<h4>Loading...</h4>}
-          className='!overflow-visible'
-        >
-          <ProjectList projects={projects} />
-        </InfiniteScroll>
-      )}
-    </>
-  );
+import type { IProjectOverView, IListResponse } from '@/react-query/types';
+export default function ProjectMain({initialData}:{initialData?:IListResponse<IProjectOverView>}) {
+  const {data,fetchNextPage,hasNextPage,isPending,isError,refetch,isFetchingNextPage}=useProjectOverviewList({page_size:6,sort:'descending'},initialData);
+  const projects=data?.pages.flatMap(page=>page.results) ?? [];
+  return <section className="px-4 py-6"><h1 className="text-title mb-6">프로젝트</h1>
+    {isPending && <p role="status">프로젝트를 불러오는 중입니다.</p>}
+    {isError && <p role="alert">목록을 불러오지 못했습니다. <button className="btn btn-sm" onClick={()=>void refetch()}>다시 시도</button></p>}
+    <ProjectList projects={projects}/>
+    {hasNextPage && <button className="btn btn-outline w-full" disabled={isFetchingNextPage} onClick={()=>void fetchNextPage()}>{isFetchingNextPage?'불러오는 중…':'더 보기'}</button>}
+  </section>;
 }
-
-export default ProjectMain;

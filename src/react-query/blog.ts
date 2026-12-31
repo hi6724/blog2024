@@ -5,16 +5,19 @@ import { IBlogOverview, IListQueryParams, IListResponse } from './types';
 import { formatSearchParams } from '@/lib/params';
 
 export const getBlogList = async (params: IListQueryParams) => {
-  return await (await fetch(`/api/blog?${formatSearchParams(params)}`)).json();
+  const response=await fetch(`/api/blog?${formatSearchParams(params)}`);
+  if(!response.ok) throw new Error('목록을 불러오지 못했습니다.');
+  return response.json();
 };
 
-export const useBlogOverviewList = (params: IListQueryParams) =>
+export const useBlogOverviewList = (params: IListQueryParams, initialData?: IListResponse<IBlogOverview>) =>
   useInfiniteQuery<IListResponse<IBlogOverview>>({
     staleTime: CONTENT_STALE_MS,
     queryKey: ['blog-ovreview-list', ...Object.values(params)],
     // @ts-ignore
     queryFn: ({ pageParam }) => getBlogList({ ...params, ...(!!pageParam && { cursor: pageParam }) }),
     initialPageParam: null,
+    initialData: initialData ? {pages:[initialData],pageParams:[null]} : undefined,
     getNextPageParam: (lastPage, pages) => lastPage.next_cursor,
   });
 

@@ -1,8 +1,11 @@
+import { listBlogs } from '@/lib/list-blog';
 import { SITE_URL } from '@/lib/seo';
 import BlogMain from '@/components/blog/BlogMain';
 
-function BlogListPage() {
-  return <BlogMain />;
+export const revalidate=300;
+async function BlogListPage() {
+  const initialData=await listBlogs({page_size:24}).catch(()=>undefined);
+  return <BlogMain initialData={initialData}/>;
 }
 
 export default BlogListPage;

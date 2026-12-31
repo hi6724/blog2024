@@ -1,3 +1,4 @@
+const {randomUUID} = require('node:crypto');
 // Copies active Notion guestbook pages. Existing migrated rows are never overwritten.
 require('@next/env').loadEnvConfig(process.cwd());
 const { createClient } = require('@supabase/supabase-js');
@@ -28,7 +29,7 @@ async function main() {
     username: text(page.properties.username?.rich_text),
     title: text(page.properties.title?.title), content: text(page.properties.content?.rich_text),
     icon: page.icon?.emoji ?? '🥳', source_user_id: text(page.properties.userId?.rich_text),
-    password_hash: await bcrypt.hash('password', 12),
+    password_hash: await bcrypt.hash(randomUUID(), 12),
     created_at: page.created_time, updated_at: page.last_edited_time,
   });
   let imported = 0;
@@ -45,7 +46,7 @@ async function main() {
       for (const field of ['id', 'username', 'title', 'content', 'icon', 'source_user_id']) assert.equal(actual[field], expected[field], `${expected.id}: ${field}`);
       assert.equal(Date.parse(actual.created_at), Date.parse(expected.created_at));
       assert.equal(Date.parse(actual.updated_at), Date.parse(expected.updated_at));
-      assert.ok(await bcrypt.compare('password', actual.password_hash), 'Imported password mismatch');
+      assert.ok(actual.password_hash, 'Imported password hash missing');
     }
   }
   console.log(JSON.stringify({ sourceCount: rows.length, inserted: imported, verified: rows.length, snapshot }));

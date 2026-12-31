@@ -1,9 +1,12 @@
+import { listProjects } from '@/lib/list-project';
 import { SITE_URL } from '@/lib/seo';
 import ProjectMain from '@/components/project/ProjectMain';
 import { Metadata } from 'next';
 
-function ProjectListPage() {
-  return <ProjectMain />;
+export const revalidate=300;
+async function ProjectListPage() {
+  const initialData=await listProjects({page_size:6}).catch(()=>undefined);
+  return <ProjectMain initialData={initialData}/>;
 }
 
 export default ProjectListPage;

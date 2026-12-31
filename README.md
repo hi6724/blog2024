@@ -80,7 +80,7 @@ RUN_SUPABASE_TESTS=1 node --test tests/comments.integration.cjs
 
 기존 Notion 방명록 37건을 `public.guestbook`으로 이전했습니다. 이름, 제목, 본문,
 아이콘, 원본 페이지 ID와 작성 시각을 보존했고 Notion 원본은 유지했습니다.
-이전된 방명록의 수정·삭제 비밀번호는 모두 `password`이며 bcrypt 해시로 저장합니다.
+이전된 방명록은 관리자만 관리할 수 있습니다.
 새 방명록은 작성 시 입력한 비밀번호를 사용합니다. 댓글 사용자 계정과는 별도입니다.
 
 목록·개수·작성·수정·삭제 API와 메인 화면은 Supabase를 사용합니다. 수정 시 작성자
@@ -161,3 +161,6 @@ RUN_SUPABASE_TESTS=1 node --test tests/comments.integration.cjs tests/guestbook.
 통합 검증은 실제 Next.js 14 캐시를 사용합니다. 먼저 캐시를 채우고 앱 밖에서 임시
 데이터를 변경하여 캐시 재사용을 확인한 다음, 앱의 CRUD가 목록과 개수를 즉시 갱신하는지
 검증합니다. 임시 데이터와 별도 테스트 캐시 디렉터리는 테스트 후 정리합니다.
+
+### 방명록 승인 관리
+Supabase Table Editor의 guestbook 테이블에서 approved가 false인 새 글을 확인한 후 true로 변경하면 공개됩니다. 기존 광고글은 삭제하지 않고 비공개 처리합니다. 새 글/수정 글은 승인 대기 상태이며, 캐시는 최대 10분 유지됩니다.

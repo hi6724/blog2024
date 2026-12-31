@@ -43,6 +43,7 @@ export default function SubmitForm({ entry, onSaved, onCancel, floating = false 
     className={floating ? 'fixed bottom-0 inset-x-0 mx-auto z-50 max-w-screen-lg rounded-t-xl bg-base-200 p-4 shadow-xl max-h-[90dvh] overflow-y-auto' : 'flex flex-col gap-3'}>
     <fieldset disabled={pending} className='flex flex-col gap-3'>
       <label className='flex flex-col gap-1'><span className={floating ? 'sr-only' : ''}>제목</span><input name='title' placeholder={floating && !open ? '방명록을 남겨주세요' : '제목'} required maxLength={200} defaultValue={entry?.title} className={`input input-bordered w-full ${focusStyle}`}  /></label>
+      <div aria-hidden='true' className='hidden'><input name='website' tabIndex={-1} autoComplete='off' /></div>
       <div className={`flex flex-col gap-3 ${floating && !open ? 'invisible' : ''}`}>
       <label className='flex flex-col gap-1'>내용<textarea name='content' required maxLength={4000} defaultValue={entry?.content} rows={4} className={`textarea textarea-bordered w-full text-base ${focusStyle}`}  /></label>
       <div className='flex flex-wrap gap-2'>

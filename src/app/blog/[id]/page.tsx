@@ -1,27 +1,24 @@
 import { SITE_URL } from '@/lib/seo';
 import BlogDetailMain from '@/components/blog/BlogDetailMain';
 import { Metadata } from 'next';
-import { headers } from 'next/headers';
+import {isBankProject} from '@/lib/public-projects';
+import { getDetail } from '@/lib/notion-detail';
+import ViewTracker from '@/components/common/ViewTracker';
+import { notFound } from 'next/navigation';
 
-async function fetchBlogData(id: string) {
-  const headersList = headers();
-  const host = headersList.get('host'); // 현재 요청의 호스트 정보를 가져옴
-  const protocol = process.env.NODE_ENV === 'development' ? 'http' : 'https'; // 개발 환경에서는 http, 프로덕션에서는 https
-  const res = await fetch(`${protocol}://${host}/api/project/${id}`);
-  const data = await res.json();
-  return data;
-}
-
-async function BlogDetailPage({ params: { id } }: { params: { id: string } }) {
-  const data = await fetchBlogData(id);
-  return <BlogDetailMain data={data} id={id} />;
+async function BlogDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const {id} = await params;
+  if (isBankProject(id) || !/^[0-9a-f-]{32,36}$/i.test(id)) notFound();
+  const data = await getDetail(id).catch(()=>notFound());
+  return <><ViewTracker kind="blog" id={id}/><BlogDetailMain data={data} id={id}/></>;
 }
 
 export default BlogDetailPage;
 
-export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
-  const { id } = params; // URL에서 id 파라미터 추출
-  const blogData = await fetchBlogData(id); // id를 이용해 블로그 데이터 가져오기
+export async function generateMetadata({ params }: { params: Promise<{ id: string }>  }): Promise<Metadata> {
+  const { id } = await params; // URL에서 id 파라미터 추출
+  if (isBankProject(id)) notFound();
+  const blogData = await getDetail(id).catch(()=>null); // id를 이용해 블로그 데이터 가져오기
   const title = blogData?.block?.[id]?.value?.properties?.title?.[0]?.[0] ?? '훈모구의 블로그 포스트';
   const description = blogData?.block?.[id]?.value?.properties?.['nQ^=']?.[0]?.[0];
   const thumbnail = blogData?.block?.[id]?.value?.format?.page_cover;

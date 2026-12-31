@@ -1,75 +1,27 @@
 'use client';
-
 import BlogList from '@/components/blog/BlogList';
 import { useBlogOverviewList, useBlogTags } from '@/react-query/blog';
-import { IBlogOverview } from '@/react-query/types';
-import { motion } from 'framer-motion';
-import { useState } from 'react';
-import InfiniteScroll from 'react-infinite-scroll-component';
-import { MultiSelect } from 'react-multi-select-component';
-
-function BlogMain() {
-  const [selected, setSelected] = useState([]);
-  const { data, fetchNextPage, hasNextPage } = useBlogOverviewList({
-    page_size: 24,
-    sort: 'descending',
-    filter: selected.map((el: any) => el.value).join(','),
-  });
-  const { data: tags } = useBlogTags();
-  const blogItems = data?.pages.reduce((prev: IBlogOverview[], crr) => [...prev, ...crr.results], []);
-  const options = tags?.map((el) => ({ label: el.name, value: el.name }));
-
-  return (
-    <div>
-      <motion.h1 className='text-title sticky top-14 bg-base-100 text-base-content p-2'>블로그</motion.h1>
-      <div className='py-2 px-4 space-y-1'>
-        <p>
-          <span className='font-semibold'>TMAX</span>와 <span className='font-semibold'>SSAFY</span>에서 배운내용 그리고
-          개인적으로 공부한 내용을 노션에 기록했습니다.
-        </p>
-        <p>노션에서만 볼 수 있는 점이 아쉬워서, 노션 API 를 사용해서 블로그 형태로 만들어 보았습니다.</p>
-        <p>
-          <a target='_blank' href='https://velog.io/@hunmok1027' className='font-bold text-primary btn-link'>
-            개인 블로그
-          </a>
-          에서 더 자세하게 볼 수 있습니다.
-        </p>
-      </div>
-      {options && (
-        <div className='z-40 px-2 flex justify-end'>
-          <MultiSelect
-            options={options}
-            value={selected}
-            onChange={setSelected}
-            labelledBy='select'
-            disableSearch
-            overrideStrings={{
-              allItemsAreSelected: 'All items are selected.',
-              clearSearch: 'Clear Search',
-              clearSelected: 'Clear Selected',
-              search: '검색',
-              selectAll: '전체선택',
-              selectAllFiltered: '전체선택',
-              selectSomeItems: '태그선택',
-            }}
-            className='w-64'
-          />
-        </div>
-      )}
-
-      {blogItems && (
-        <InfiniteScroll
-          dataLength={blogItems.length}
-          next={fetchNextPage}
-          hasMore={hasNextPage}
-          loader={<h4>Loading...</h4>}
-          className='relative z-0'
-        >
-          <BlogList blogItems={blogItems} />
-        </InfiniteScroll>
-      )}
+import type {IBlogOverview,IListResponse} from '@/react-query/types';
+import { useState, useDeferredValue } from 'react';
+export default function BlogMain({initialData}:{initialData?:IListResponse<IBlogOverview>}) {
+  const [search,setSearch]=useState('');
+  const [tag,setTag]=useState('');
+  const [sort,setSort]=useState<'descending'|'ascending'|'popular'>('descending');
+  const query=useDeferredValue(search.trim());
+  const {data,fetchNextPage,hasNextPage,isError,isPending,isFetchingNextPage,refetch}=useBlogOverviewList({page_size:24,sort,filter:tag,search:query},!tag&&!query&&sort==='descending'?initialData:undefined);
+  const {data:tags}=useBlogTags();
+  const items=data?.pages.flatMap(page=>page.results)??[];
+  return <section className="px-4 py-6"><h1 className="text-title mb-2">블로그</h1>
+    <p className="mb-6 opacity-80">실무 개발, 기술 학습과 성장 기록을 공유합니다.</p>
+    <div className="flex flex-wrap gap-3 mb-8 items-end">
+      <label className="flex flex-1 min-w-48 flex-col gap-1">제목 검색<input className="input input-bordered" type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="검색어를 입력하세요" maxLength={100}/></label>
+      <label className="flex flex-col gap-1">카테고리<select className="select select-bordered" value={tag} onChange={e=>setTag(e.target.value)}><option value="">전체</option>{tags?.map(t=><option key={t.name}>{t.name}</option>)}</select></label>
+      <label className="flex flex-col gap-1">정렬<select className="select select-bordered" value={sort} onChange={e=>setSort(e.target.value as typeof sort)}><option value="descending">최신순</option><option value="ascending">오래된순</option><option value="popular">인기순 (조회수)</option></select></label>
     </div>
-  );
+    {isPending && <p role="status">글을 불러오는 중입니다.</p>}
+    {isError && <p role="alert">글을 불러오지 못했습니다. <button className="btn btn-sm" onClick={()=>void refetch()}>다시 시도</button></p>}
+    {!isPending&&!isError&&!items.length&&<p role="status">검색 결과가 없습니다.</p>}
+    <BlogList blogItems={items}/>
+    {hasNextPage && <button className="btn btn-outline w-full mt-6" disabled={isFetchingNextPage} onClick={()=>void fetchNextPage()}>{isFetchingNextPage?'불러오는 중…':'더 보기'}</button>}
+  </section>;
 }
-
-export default BlogMain;
